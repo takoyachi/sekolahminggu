@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kuis Sekolah Minggu - Daud</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background-color: #fff7e6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      border: 5px solid #ffcc80;
+    }
+
+    h2 {
+      text-align: center;
+      color: #f57c00;
+      margin-bottom: 20px;
+    }
+
+    .question-container {
+      display: none;
+    }
+
+    .question-container.active {
+      display: block;
+    }
+
+    .question-card {
+      background-color: #fff3e0;
+      border: 3px dashed #ffcc80;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 30px;
+    }
+
+    .question-text {
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #e65100;
+    }
+
+    .options {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .options li {
+      margin-bottom: 12px;
+    }
+
+    .options input[type="radio"] {
+      transform: scale(1.3);
+      margin-right: 10px;
+    }
+
+    #result-container {
+      display: none;
+      text-align: center;
+    }
+
+    #final-message {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2e7d32;
+      margin-bottom: 20px;
+    }
+
+    #restartBtn {
+      padding: 12px 24px;
+      font-size: 16px;
+      background-color: #f57c00;
+      color: white;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    #restartBtn:hover {
+      background-color: #ef6c00;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🌟 Kuis Alkitab - Kisah Daud 🌟</h2>
+    <div id="result-container">
+      <h3 id="final-message"></h3>
+      <button id="restartBtn">Main Lagi</button>
+    </div>
+  </div>
+
+  <script>
+    const allQuestions = [
+      {
+        question: "Siapakah nama nabi yang diutus Tuhan untuk mengurapi raja baru?",
+        options: [
+          { value: "a", text: "Raja Saul" },
+          { value: "b", text: "Daud" },
+          { value: "c", text: "Samuel" },
+          { value: "d", text: "Eliab" }
+        ],
+        correct: "c"
+      },
+      {
+        question: "Apa yang dilihat Tuhan saat memilih pemimpin, menurut Alkitab?",
+        options: [
+          { value: "a", text: "Perawakan yang tinggi" },
+          { value: "b", text: "Hati yang baik dan taat" },
+          { value: "c", text: "Kekuatan fisik" },
+          { value: "d", text: "Pakaian yang bagus" }
+        ],
+        correct: "b"
+      },
+      {
+        question: "Apa pekerjaan Daud sebelum ia diurapi menjadi raja?",
+        options: [
+          { value: "a", text: "Prajurit" },
+          { value: "b", text: "Petani" },
+          { value: "c", text: "Gembala domba" },
+          { value: "d", text: "Nelayan" }
+        ],
+        correct: "c"
+      },
+      {
+        question: "Sifat kepemimpinan apa yang bisa kita teladani dari Daud?",
+        options: [
+          { value: "a", text: "Sombong dan kuat" },
+          { value: "b", text: "Penakut dan pelit" },
+          { value: "c", text: "Berani dan rendah hati" },
+          { value: "d", text: "Pemarah dan tidak sabar" }
+        ],
+        correct: "c"
+      },
+      {
+        question: "Apa yang terjadi pada Daud setelah ia diurapi oleh Nabi Samuel?",
+        options: [
+          { value: "a", text: "Daud langsung menjadi raja" },
+          { value: "b", text: "Roh Tuhan menyertai Daud" },
+          { value: "c", text: "Daud menjadi prajurit" },
+          { value: "d", text: "Daud menjadi kaya raya" }
+        ],
+        correct: "b"
+      }
+    ];
+
+    let score = 0;
+    let shuffledQuestions = [];
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function renderQuestion(index) {
+      const q = shuffledQuestions[index];
+      const container = document.createElement("div");
+      container.className = "question-container";
+      if (index === 0) container.classList.add("active");
+      container.id = `q${index}`;
+
+      const card = document.createElement("div");
+      card.className = "question-card";
+
+      const qText = document.createElement("div");
+      qText.className = "question-text";
+      qText.textContent = `${index + 1}. ${q.question}`;
+      card.appendChild(qText);
+
+      const ul = document.createElement("ul");
+      ul.className = "options";
+
+      q.options.forEach(opt => {
+        const li = document.createElement("li");
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = `q${index}`;
+        input.value = opt.value;
+        label.appendChild(input);
+        label.append(` ${opt.text}`);
+        li.appendChild(label);
+        ul.appendChild(li);
+
+        input.addEventListener("change", () => {
+          checkAnswer(index, input.value);
+        });
+      });
+
+      card.appendChild(ul);
+      container.appendChild(card);
+
+      document.querySelector(".container").insertBefore(container, document.getElementById("result-container"));
+    }
+
+    function checkAnswer(index, answer) {
+      if (answer === shuffledQuestions[index].correct) score++;
+      document.getElementById(`q${index}`).style.display = "none";
+      const next = document.getElementById(`q${index + 1}`);
+      if (next) {
+        next.style.display = "block";
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      const percent = Math.round((score / shuffledQuestions.length) * 100);
+      document.getElementById("final-message").textContent = `Nilai kamu: ${percent}`;
+      document.getElementById("result-container").style.display = "block";
+    }
+
+    function startQuiz() {
+      score = 0;
+      shuffledQuestions = shuffle([...allQuestions]);
+      document.querySelectorAll(".question-container").forEach(el => el.remove());
+      document.getElementById("result-container").style.display = "none";
+      shuffledQuestions.forEach((_, i) => renderQuestion(i));
+    }
+
+    window.onload = () => {
+      startQuiz();
+      document.getElementById("restartBtn").addEventListener("click", startQuiz);
+    };
+  </script>
+</body>
+</html>
